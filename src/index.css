@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f9fafb;
+  color: #111827;
+}
+
+/* ── Leaflet overrides ──────────────────────────────────────────────────── */
+
+/* Ensure the Leaflet container fills its parent */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* Keep attribution readable but unobtrusive */
+.leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.75) !important;
+}
+
+/* Prevent Leaflet's default z-index from clashing with our UI overlays */
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 400;
+}
+
+/* ── Custom Marker Styles ─────────────────────────────────────────────────── */
+
+/* Remove default Leaflet marker styling for custom icons */
+.custom-marker-icon {
+  background: transparent;
+  border: none;
+}
+
+/* Hover effect for markers */
+.custom-marker-icon:hover {
+  transform: scale(1.1);
+  transition: transform 0.15s ease;
+}
+
+/* ── Road Hover Styles ─────────────────────────────────────────────────────── */
+
+/* Add cursor pointer to clickable roads */
+.leaflet-interactive {
+  cursor: pointer;
+}
