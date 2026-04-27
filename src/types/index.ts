@@ -24,7 +24,7 @@ export interface Road {
 }
 
 // Landmark types
-export type LandmarkType = 'transit' | 'commercial' | 'institutional' | 'geographic';
+export type LandmarkType = 'transit' | 'residential' | 'institution' | 'business' | 'area' | 'food';
 
 export interface Landmark {
   id: string;

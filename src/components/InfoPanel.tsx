@@ -8,10 +8,16 @@ const getLandmarkTypeInfo = (type: string) => {
   switch (type) {
     case 'transit':
       return { label: 'Transit Hub', color: 'bg-emerald-100 text-emerald-700', icon: '🚇' };
-    case 'commercial':
-      return { label: 'Commercial', color: 'bg-purple-100 text-purple-700', icon: '🏢' };
-    case 'institutional':
+    case 'residential':
+      return { label: 'Residential', color: 'bg-purple-100 text-purple-700', icon: '🏘️' };
+    case 'institution':
       return { label: 'Educational', color: 'bg-orange-100 text-orange-700', icon: '🎓' };
+    case 'business':
+      return { label: 'Business', color: 'bg-blue-100 text-blue-700', icon: '🏢' };
+    case 'area':
+      return { label: 'Area', color: 'bg-gray-100 text-gray-700', icon: '🏙️' };
+    case 'food':
+      return { label: 'Food & Dining', color: 'bg-red-100 text-red-700', icon: '🍽️' };
     default:
       return { label: 'Landmark', color: 'bg-blue-100 text-blue-700', icon: '📍' };
   }
@@ -20,13 +26,32 @@ const getLandmarkTypeInfo = (type: string) => {
 const getRoadTypeInfo = (type: string) => {
   switch (type) {
     case 'primary':
-      return { label: 'Primary Road', color: 'bg-blue-100 text-blue-700', icon: '🛣️' };
+      return { label: 'Primary Highway', color: 'bg-blue-100 text-blue-700', icon: '🛣️' };
     case 'secondary':
       return { label: 'Secondary Road', color: 'bg-gray-100 text-gray-700', icon: '🛤️' };
     case 'local':
       return { label: 'Local Road', color: 'bg-slate-100 text-slate-700', icon: '🛣️' };
     default:
       return { label: 'Road', color: 'bg-blue-100 text-blue-700', icon: '🛣️' };
+  }
+};
+
+const getRelativeToKukatpally = (landmarkName: string) => {
+  switch (landmarkName) {
+    case 'Miyapur Metro Station':
+      return 'West of Kukatpally - Metro terminal connecting to city center';
+    case 'KPHB Colony':
+      return 'You are in the heart of Kukatpally area';
+    case 'JNTU College':
+      return 'Southwest of KPHB Colony - Educational zone of Kukatpally';
+    case 'Hitech City':
+      return 'South of Kukatpally - Major IT employment hub';
+    case 'Madhapur':
+      return 'Southeast of Kukatpally - Tech and commercial area';
+    case 'DLF Cyber City':
+      return 'South of Kukatpally - Food and dining destination';
+    default:
+      return 'Located in the Kukatpally corridor area';
   }
 };
 
@@ -97,14 +122,26 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
             </p>
           </div>
 
+          {/* You are here relative to Kukatpally */}
+          <div>
+            <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
+              You are here relative to Kukatpally
+            </h2>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <p className="text-blue-900 text-sm font-medium">
+                {getRelativeToKukatpally(landmark.name)}
+              </p>
+            </div>
+          </div>
+
           {/* Where this leads */}
           {landmark.where_this_leads && (
             <div>
               <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
                 Where This Leads
               </h2>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-blue-900 text-sm font-medium">
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+                <p className="text-purple-900 text-sm font-medium">
                   {landmark.where_this_leads}
                 </p>
               </div>
@@ -115,7 +152,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           {landmark.nearby_places && landmark.nearby_places.length > 0 && (
             <div>
               <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
-                Nearby Important Places
+                Nearby
               </h2>
               <div className="grid grid-cols-1 gap-2">
                 {landmark.nearby_places.map((place, idx) => (
@@ -226,20 +263,27 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
                 Places on This Road
               </h2>
               <div className="grid grid-cols-1 gap-2">
-                {road.connected_landmarks.map((landmarkId) => (
-                  <div
-                    key={landmarkId}
-                    className="flex items-center gap-2 px-3 py-2 bg-emerald-50 rounded-lg border border-emerald-200"
-                  >
-                    <span className="text-emerald-600">📍</span>
-                    <span className="text-sm font-medium text-emerald-800">
-                      {landmarkId.replace('landmark_', '').replace(/(\d+)/, (match) => {
-                        const names = ['Miyapur Metro', 'Kukatpally', 'KPHB Colony', 'JNTU College', 'Hitech City Metro', 'DLF Cyber City', 'Madhapur'];
-                        return names[parseInt(match) - 1] || match;
-                      })}
-                    </span>
-                  </div>
-                ))}
+                {road.connected_landmarks.map((landmarkId) => {
+                  const landmarkNames = {
+                    'landmark_001': 'Miyapur Metro Station',
+                    'landmark_002': 'KPHB Colony',
+                    'landmark_003': 'JNTU College',
+                    'landmark_004': 'Hitech City',
+                    'landmark_005': 'Madhapur',
+                    'landmark_006': 'DLF Cyber City',
+                  };
+                  const name = landmarkNames[landmarkId as keyof typeof landmarkNames] || landmarkId;
+                  
+                  return (
+                    <div
+                      key={landmarkId}
+                      className="flex items-center gap-2 px-3 py-2 bg-emerald-50 rounded-lg border border-emerald-200"
+                    >
+                      <span className="text-emerald-600">📍</span>
+                      <span className="text-sm font-medium text-emerald-800">{name}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -263,14 +307,14 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         <div className="text-center">
           <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
             <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69-.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
             </svg>
           </div>
           <h2 className="text-lg font-bold text-gray-900 mb-2">
-            Discover the Connections
+            Discover Kukatpally Connections
           </h2>
           <p className="text-gray-600 leading-relaxed">
-            Click on landmarks and roads to understand how Kukatpally connects to the greater Hyderabad area.
+            Click on landmarks and roads to understand how this area connects to the greater Hyderabad region.
           </p>
         </div>
 
@@ -292,7 +336,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
               </div>
               <div>
                 <h3 className="font-bold text-gray-900 text-sm">Click a landmark</h3>
-                <p className="text-xs text-gray-600">Learn about connections and nearby areas</p>
+                <p className="text-xs text-gray-600">Learn about its location relative to Kukatpally</p>
               </div>
             </div>
           </div>

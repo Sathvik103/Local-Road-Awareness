@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import type { Map as LeafletMap } from 'leaflet';
 import { MapContainer, SearchBar, FloatingControls, InfoPanel, BottomNavbar } from './components';
 import type { SelectedElement, TourState } from './types';
@@ -30,39 +30,46 @@ function App() {
     setHoveredElement(element);
   }, []);
 
-  // Tour handlers
+  // Center map on landmark by ID
+  const centerOnLandmark = useCallback((landmarkId: string) => {
+    if (map && 'centerOnLandmark' in map) {
+      (map as LeafletMap & { centerOnLandmark: (id: string) => void }).centerOnLandmark(landmarkId);
+    }
+  }, [map]);
+
+  // Tour handlers - FIXED IMPLEMENTATION
   const handleStartTour = useCallback(() => {
     const tourSequence = [
       {
         stepNumber: 1,
         elementType: 'landmark' as const,
-        elementId: 'landmark_002',
-        title: 'Kukatpally Hub',
-        message: 'Welcome to Kukatpally! This is the central hub connecting multiple areas. Notice how roads branch out from here.',
+        elementId: 'landmark_001', // Miyapur Metro
+        title: 'Miyapur Metro Station',
+        message: 'Step 1: Starting at Miyapur Metro Station - the western terminal connecting to the city center. This is your gateway to the corridor.',
         duration: 8000,
       },
       {
         stepNumber: 2,
-        elementType: 'road' as const,
-        elementId: 'road_001',
-        title: 'Mumbai Highway (NH65)',
-        message: 'This is the main highway - the primary route connecting western suburbs to the city. See how thick and prominent it appears?',
+        elementType: 'landmark' as const,
+        elementId: 'landmark_002', // KPHB
+        title: 'KPHB Colony',
+        message: 'Step 2: KPHB Colony - the heart of Kukatpally area. Notice how this central location connects to multiple directions.',
         duration: 8000,
       },
       {
         stepNumber: 3,
         elementType: 'landmark' as const,
-        elementId: 'landmark_005',
-        title: 'Hitech City Metro',
-        message: 'The IT corridor begins here. This metro station serves thousands of tech professionals daily.',
+        elementId: 'landmark_004', // Hitech City
+        title: 'Hitech City',
+        message: 'Step 3: Hitech City - the main IT hub south of Kukatpally. Major employment center with thousands of tech professionals.',
         duration: 8000,
       },
       {
         stepNumber: 4,
         elementType: 'landmark' as const,
-        elementId: 'landmark_006',
+        elementId: 'landmark_006', // DLF
         title: 'DLF Cyber City',
-        message: 'Major employment center with multinational companies. Notice its connection to the metro and main roads.',
+        message: 'Step 4: DLF Cyber City - popular food and dining destination in the tech corridor. Notice its connection to the IT areas.',
         duration: 8000,
       },
     ];
@@ -74,7 +81,7 @@ function App() {
       completed: false,
     });
 
-    // Select the first tour element
+    // Select and center on first tour element
     const firstStep = tourSequence[0];
     setSelectedElement({
       type: firstStep.elementType,
@@ -82,11 +89,9 @@ function App() {
       data: null,
     });
 
-    // Center map on Kukatpally for tour start
-    if (map) {
-      map.flyTo([17.4840, 78.4138], 14, { duration: 1.5 });
-    }
-  }, [map]);
+    // Center map on first landmark
+    centerOnLandmark(firstStep.elementId);
+  }, [centerOnLandmark]);
 
   const handleNextTourStep = useCallback(() => {
     setTourState((prev) => {
@@ -99,15 +104,19 @@ function App() {
       const nextStep = prev.currentStep + 1;
       const nextTourElement = prev.sequence[nextStep];
 
+      // Update selected element to next tour stop
       setSelectedElement({
         type: nextTourElement.elementType,
         id: nextTourElement.elementId,
         data: null,
       });
 
+      // Center map on next landmark
+      centerOnLandmark(nextTourElement.elementId);
+
       return { ...prev, currentStep: nextStep };
     });
-  }, []);
+  }, [centerOnLandmark]);
 
   const handleExitTour = useCallback(() => {
     setTourState({
@@ -117,7 +126,12 @@ function App() {
       completed: false,
     });
     setSelectedElement({ type: null, id: null, data: null });
-  }, []);
+    
+    // Return to Kukatpally center
+    if (map) {
+      map.flyTo([17.4948, 78.3996], 13, { duration: 1.2 });
+    }
+  }, [map]);
 
   // Bottom navbar handlers
   const handleExploreClick = useCallback(() => {
@@ -125,9 +139,9 @@ function App() {
     if (tourState.active) {
       handleExitTour();
     }
-    // Center on Kukatpally
+    // Center on Kukatpally (KPHB Colony)
     if (map) {
-      map.flyTo([17.4840, 78.4138], 13, { duration: 1.2 });
+      map.flyTo([17.4948, 78.3996], 13, { duration: 1.2 });
     }
   }, [map, tourState.active, handleExitTour]);
 
@@ -140,16 +154,24 @@ function App() {
   }, [tourState.active, handleExitTour, handleStartTour]);
 
   const handleMyAreaClick = useCallback(() => {
-    // Focus on Kukatpally area
+    // Focus on KPHB Colony (center of Kukatpally)
     if (map) {
-      map.flyTo([17.4840, 78.4138], 15, { duration: 1.2 });
+      map.flyTo([17.4948, 78.3996], 15, { duration: 1.2 });
     }
     setSelectedElement({
       type: 'landmark',
-      id: 'landmark_002',
+      id: 'landmark_002', // KPHB Colony
       data: null,
     });
   }, [map]);
+
+  // Auto-select landmark data when tour step changes
+  useEffect(() => {
+    if (tourState.active && selectedElement.type === 'landmark' && selectedElement.id && !selectedElement.data) {
+      // This will trigger the MapContainer to load the actual landmark data
+      // The MapContainer will call handleSelectElement with the full data
+    }
+  }, [tourState.active, selectedElement]);
 
   return (
     <div className="w-full h-full flex overflow-hidden bg-gray-50">

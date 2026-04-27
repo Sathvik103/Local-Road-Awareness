@@ -24,22 +24,25 @@ const createMarkerIcon = (color: string = '#3b82f6', size: number = 32) => {
   });
 };
 
-// Marker icons
+// Marker icons by type
 const TRANSIT_ICON = createMarkerIcon('#059669', 36);
-const COMMERCIAL_ICON = createMarkerIcon('#7c3aed', 32);
-const INSTITUTIONAL_ICON = createMarkerIcon('#ea580c', 32);
+const RESIDENTIAL_ICON = createMarkerIcon('#7c3aed', 32);
+const INSTITUTION_ICON = createMarkerIcon('#ea580c', 32);
+const BUSINESS_ICON = createMarkerIcon('#1e40af', 32);
+const AREA_ICON = createMarkerIcon('#6b7280', 32);
+const FOOD_ICON = createMarkerIcon('#dc2626', 32);
 const SELECTED_MARKER_ICON = createMarkerIcon('#dc2626', 40);
 
 // ---------------------------------------------------------------------------
-// Constants
+// Constants - Center on Kukatpally area
 // ---------------------------------------------------------------------------
 
-const KUKATPALLY_CENTER: [number, number] = [17.4840, 78.4138];
+const KUKATPALLY_CENTER: [number, number] = [17.4948, 78.3996]; // KPHB Colony coordinates
 const INITIAL_ZOOM = 13;
 
 const CORRIDOR_BOUNDS: [[number, number], [number, number]] = [
-  [17.42, 78.33],
-  [17.51, 78.47],
+  [17.43, 78.35],
+  [17.51, 78.41],
 ];
 
 const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -123,16 +126,26 @@ const MapContainer: React.FC<MapContainerProps> = ({
     const baseIcon = (() => {
       switch (landmark.type) {
         case 'transit': return TRANSIT_ICON;
-        case 'commercial': return COMMERCIAL_ICON;
-        case 'institutional': return INSTITUTIONAL_ICON;
-        default: return COMMERCIAL_ICON;
+        case 'residential': return RESIDENTIAL_ICON;
+        case 'institution': return INSTITUTION_ICON;
+        case 'business': return BUSINESS_ICON;
+        case 'area': return AREA_ICON;
+        case 'food': return FOOD_ICON;
+        default: return BUSINESS_ICON;
       }
     })();
 
     // Return slightly larger icon on hover
     if (isHovered) {
-      const color = landmark.type === 'transit' ? '#059669' : 
-                   landmark.type === 'institutional' ? '#ea580c' : '#7c3aed';
+      const colorMap = {
+        transit: '#059669',
+        residential: '#7c3aed',
+        institution: '#ea580c',
+        business: '#1e40af',
+        area: '#6b7280',
+        food: '#dc2626',
+      };
+      const color = colorMap[landmark.type] || '#1e40af';
       return createMarkerIcon(color, 36);
     }
 
@@ -200,7 +213,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
       local: { color: '#9ca3af', weight: 2, opacity: 0.5 },
     };
 
-    const style = baseStyles[road.type] || baseStyles.secondary;
+    const style = baseStyles[road.type] || baseStyles.primary;
 
     if (isSelected) {
       return {
@@ -227,6 +240,22 @@ const MapContainer: React.FC<MapContainerProps> = ({
     if (onReady) onReady(map);
   }, [onReady]);
 
+  // Center map on specific landmark (for tour)
+  const centerOnLandmark = useCallback((landmarkId: string) => {
+    const landmark = landmarks.find(l => l.id === landmarkId);
+    if (landmark && mapRef.current) {
+      const [lng, lat] = landmark.coordinates.coordinates;
+      mapRef.current.flyTo([lat, lng], 15, { duration: 1.2 });
+    }
+  }, [landmarks]);
+
+  // Expose centerOnLandmark method
+  useEffect(() => {
+    if (mapRef.current) {
+      (mapRef.current as LeafletMap & { centerOnLandmark: (id: string) => void }).centerOnLandmark = centerOnLandmark;
+    }
+  }, [centerOnLandmark]);
+
   if (loading) {
     return (
       <LeafletMapContainer
@@ -243,7 +272,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
         <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-[1000]">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-700 font-medium">Loading Kukatpally map...</p>
+            <p className="text-gray-700 font-medium">Loading Kukatpally area...</p>
           </div>
         </div>
       </LeafletMapContainer>
@@ -259,35 +288,30 @@ const MapContainer: React.FC<MapContainerProps> = ({
       maxBounds={CORRIDOR_BOUNDS}
       maxBoundsViscosity={1.0}
       className="w-full h-full"
-      aria-label="Interactive map of Kukatpally and surrounding areas"
+      aria-label="Interactive map of Kukatpally area"
       zoomControl={false}
     >
       <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />
 
-      {/* Roads layer - render in order of importance */}
-      {roads
-        .sort((a, b) => {
-          const order = { local: 0, secondary: 1, primary: 2 };
-          return order[a.type] - order[b.type];
-        })
-        .map((road) => {
-          const isSelected = selectedElement.type === 'road' && selectedElement.id === road.id;
-          const isHovered = hoveredElement?.type === 'road' && hoveredElement.id === road.id;
-          const style = getRoadStyle(road, isSelected, isHovered);
+      {/* Roads layer */}
+      {roads.map((road) => {
+        const isSelected = selectedElement.type === 'road' && selectedElement.id === road.id;
+        const isHovered = hoveredElement?.type === 'road' && hoveredElement.id === road.id;
+        const style = getRoadStyle(road, isSelected, isHovered);
 
-          return (
-            <Polyline
-              key={road.id}
-              positions={road.coordinates.coordinates.map(([lng, lat]) => [lat, lng])}
-              pathOptions={style}
-              eventHandlers={{
-                click: () => handleRoadClick(road),
-                mouseover: () => handleRoadHover(road),
-                mouseout: () => handleRoadHover(null),
-              }}
-            />
-          );
-        })}
+        return (
+          <Polyline
+            key={road.id}
+            positions={road.coordinates.coordinates.map(([lng, lat]) => [lat, lng])}
+            pathOptions={style}
+            eventHandlers={{
+              click: () => handleRoadClick(road),
+              mouseover: () => handleRoadHover(road),
+              mouseout: () => handleRoadHover(null),
+            }}
+          />
+        );
+      })}
 
       {/* Landmarks layer */}
       {landmarks.map((landmark) => {

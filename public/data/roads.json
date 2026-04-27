@@ -1,109 +1,22 @@
 [
   {
     "id": "road_001",
-    "name": "Mumbai Highway (NH65)",
+    "name": "Mumbai Highway",
     "type": "primary",
     "directional_flow": {
       "from": "Miyapur",
-      "to": "Kukatpally",
+      "to": "Hitech City",
       "type": "bidirectional"
     },
-    "connected_landmarks": ["landmark_001", "landmark_002"],
-    "connected_roads": ["road_002", "road_003"],
-    "learning_note": "Major national highway connecting western suburbs to Kukatpally. Primary arterial road with heavy traffic.",
+    "connected_landmarks": ["landmark_001", "landmark_002", "landmark_004"],
+    "connected_roads": [],
+    "learning_note": "Primary highway connecting Miyapur Metro through KPHB to Hitech City IT hub. Main arterial road of the corridor.",
     "coordinates": {
       "type": "LineString",
       "coordinates": [
-        [78.3506, 17.4891],
-        [78.3650, 17.4880],
-        [78.3800, 17.4870],
-        [78.3950, 17.4860],
-        [78.4138, 17.4840]
-      ]
-    }
-  },
-  {
-    "id": "road_002",
-    "name": "KPHB Main Road",
-    "type": "secondary",
-    "directional_flow": {
-      "from": "Kukatpally",
-      "to": "KPHB",
-      "type": "bidirectional"
-    },
-    "connected_landmarks": ["landmark_002", "landmark_003"],
-    "connected_roads": ["road_001"],
-    "learning_note": "Secondary road connecting Kukatpally to KPHB residential area.",
-    "coordinates": {
-      "type": "LineString",
-      "coordinates": [
-        [78.4138, 17.4840],
-        [78.4050, 17.4890],
-        [78.3917, 17.4947]
-      ]
-    }
-  },
-  {
-    "id": "road_003",
-    "name": "JNTU Road",
-    "type": "secondary",
-    "directional_flow": {
-      "from": "Kukatpally",
-      "to": "JNTU",
-      "type": "bidirectional"
-    },
-    "connected_landmarks": ["landmark_002", "landmark_004"],
-    "connected_roads": ["road_001"],
-    "learning_note": "Important road connecting Kukatpally to JNTU College and surrounding educational institutions.",
-    "coordinates": {
-      "type": "LineString",
-      "coordinates": [
-        [78.4138, 17.4840],
-        [78.4250, 17.4870],
-        [78.4350, 17.4900],
-        [78.4500, 17.4925]
-      ]
-    }
-  },
-  {
-    "id": "road_004",
-    "name": "Hitech City Road",
-    "type": "primary",
-    "directional_flow": {
-      "from": "Hitech City",
-      "to": "DLF Cyber City",
-      "type": "bidirectional"
-    },
-    "connected_landmarks": ["landmark_005", "landmark_006"],
-    "connected_roads": ["road_005"],
-    "learning_note": "Major IT corridor road connecting metro station to business parks. High-capacity road serving tech industry.",
-    "coordinates": {
-      "type": "LineString",
-      "coordinates": [
-        [78.3956, 17.4476],
-        [78.3980, 17.4450],
-        [78.4012, 17.4421]
-      ]
-    }
-  },
-  {
-    "id": "road_005",
-    "name": "Cyber City - Madhapur Link",
-    "type": "secondary",
-    "directional_flow": {
-      "from": "DLF Cyber City",
-      "to": "Madhapur",
-      "type": "bidirectional"
-    },
-    "connected_landmarks": ["landmark_006", "landmark_007"],
-    "connected_roads": ["road_004"],
-    "learning_note": "Secondary link connecting DLF Cyber City to Madhapur commercial area.",
-    "coordinates": {
-      "type": "LineString",
-      "coordinates": [
-        [78.4012, 17.4421],
-        [78.4080, 17.4370],
-        [78.4156, 17.4321]
+        [78.3565, 17.4967],
+        [78.3996, 17.4948],
+        [78.3772, 17.4435]
       ]
     }
   }
