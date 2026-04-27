@@ -1,158 +1,109 @@
 [
   {
     "id": "road_001",
-    "name": "Miyapur Main Road",
-    "type": "major",
+    "name": "Mumbai Highway (NH65)",
+    "type": "primary",
     "directional_flow": {
       "from": "Miyapur",
-      "to": "Kukatpalli",
+      "to": "Kukatpally",
       "type": "bidirectional"
     },
     "connected_landmarks": ["landmark_001", "landmark_002"],
     "connected_roads": ["road_002", "road_003"],
-    "learning_note": "Primary arterial road connecting Miyapur Metro to Kukatpalli Junction. Major commercial corridor with heavy traffic during peak hours.",
+    "learning_note": "Major national highway connecting western suburbs to Kukatpally. Primary arterial road with heavy traffic.",
     "coordinates": {
       "type": "LineString",
       "coordinates": [
         [78.3506, 17.4891],
-        [78.3550, 17.4850],
-        [78.3620, 17.4800],
-        [78.3680, 17.4760],
-        [78.3789, 17.4721]
+        [78.3650, 17.4880],
+        [78.3800, 17.4870],
+        [78.3950, 17.4860],
+        [78.4138, 17.4840]
       ]
     }
   },
   {
     "id": "road_002",
-    "name": "Kukatpalli Connector",
+    "name": "KPHB Main Road",
     "type": "secondary",
     "directional_flow": {
-      "from": "Kukatpalli",
-      "to": "Hitech City",
+      "from": "Kukatpally",
+      "to": "KPHB",
       "type": "bidirectional"
     },
-    "connected_landmarks": ["landmark_002", "landmark_003", "landmark_006"],
-    "connected_roads": ["road_001", "road_005"],
-    "learning_note": "Secondary road connecting Kukatpalli Junction to Hitech City Metro. Important link in the IT corridor.",
+    "connected_landmarks": ["landmark_002", "landmark_003"],
+    "connected_roads": ["road_001"],
+    "learning_note": "Secondary road connecting Kukatpally to KPHB residential area.",
     "coordinates": {
       "type": "LineString",
       "coordinates": [
-        [78.3789, 17.4721],
-        [78.3850, 17.4680],
-        [78.3900, 17.4600],
-        [78.3934, 17.4501],
-        [78.3956, 17.4476]
+        [78.4138, 17.4840],
+        [78.4050, 17.4890],
+        [78.3917, 17.4947]
       ]
     }
   },
   {
     "id": "road_003",
-    "name": "Miyapur Bypass",
-    "type": "connector",
+    "name": "JNTU Road",
+    "type": "secondary",
     "directional_flow": {
-      "from": "Miyapur",
-      "to": "Hitech City",
-      "type": "one-way"
+      "from": "Kukatpally",
+      "to": "JNTU",
+      "type": "bidirectional"
     },
-    "connected_landmarks": ["landmark_001"],
-    "connected_roads": ["road_001", "road_005"],
-    "learning_note": "One-way bypass route around central Miyapur. Reduces congestion on main roads.",
+    "connected_landmarks": ["landmark_002", "landmark_004"],
+    "connected_roads": ["road_001"],
+    "learning_note": "Important road connecting Kukatpally to JNTU College and surrounding educational institutions.",
     "coordinates": {
       "type": "LineString",
       "coordinates": [
-        [78.3506, 17.4891],
-        [78.3580, 17.4750],
-        [78.3700, 17.4600],
-        [78.3850, 17.4500],
-        [78.3956, 17.4476]
+        [78.4138, 17.4840],
+        [78.4250, 17.4870],
+        [78.4350, 17.4900],
+        [78.4500, 17.4925]
       ]
     }
   },
   {
     "id": "road_004",
-    "name": "Kukatpalli Ring Road",
-    "type": "secondary",
-    "directional_flow": {
-      "from": "Kukatpalli",
-      "to": "Kukatpalli",
-      "type": "bidirectional"
-    },
-    "connected_landmarks": ["landmark_002"],
-    "connected_roads": ["road_001", "road_002"],
-    "learning_note": "Ring road around Kukatpalli area. Provides alternative routes and reduces main road congestion.",
-    "coordinates": {
-      "type": "LineString",
-      "coordinates": [
-        [78.3789, 17.4721],
-        [78.3850, 17.4750],
-        [78.3900, 17.4750],
-        [78.3900, 17.4680],
-        [78.3789, 17.4721]
-      ]
-    }
-  },
-  {
-    "id": "road_005",
-    "name": "Hitech City Main Road",
-    "type": "major",
+    "name": "Hitech City Road",
+    "type": "primary",
     "directional_flow": {
       "from": "Hitech City",
-      "to": "Madhapur",
+      "to": "DLF Cyber City",
       "type": "bidirectional"
     },
-    "connected_landmarks": ["landmark_003", "landmark_004", "landmark_006"],
-    "connected_roads": ["road_002", "road_006"],
-    "learning_note": "Major arterial road through the heart of IT corridor. Connects Hitech City Metro to DLF Cyber City and beyond.",
+    "connected_landmarks": ["landmark_005", "landmark_006"],
+    "connected_roads": ["road_005"],
+    "learning_note": "Major IT corridor road connecting metro station to business parks. High-capacity road serving tech industry.",
     "coordinates": {
       "type": "LineString",
       "coordinates": [
         [78.3956, 17.4476],
         [78.3980, 17.4450],
-        [78.4012, 17.4421],
-        [78.4080, 17.4370],
-        [78.4156, 17.4321]
+        [78.4012, 17.4421]
       ]
     }
   },
   {
-    "id": "road_006",
-    "name": "Madhapur Link Road",
+    "id": "road_005",
+    "name": "Cyber City - Madhapur Link",
     "type": "secondary",
     "directional_flow": {
-      "from": "Madhapur",
-      "to": "Hitech City",
+      "from": "DLF Cyber City",
+      "to": "Madhapur",
       "type": "bidirectional"
     },
-    "connected_landmarks": ["landmark_004", "landmark_005"],
-    "connected_roads": ["road_005", "road_007"],
-    "learning_note": "Secondary link connecting Madhapur Junction to DLF Cyber City. Important for east-west connectivity.",
+    "connected_landmarks": ["landmark_006", "landmark_007"],
+    "connected_roads": ["road_004"],
+    "learning_note": "Secondary link connecting DLF Cyber City to Madhapur commercial area.",
     "coordinates": {
       "type": "LineString",
       "coordinates": [
         [78.4012, 17.4421],
         [78.4080, 17.4370],
         [78.4156, 17.4321]
-      ]
-    }
-  },
-  {
-    "id": "road_007",
-    "name": "Madhapur Main Road",
-    "type": "secondary",
-    "directional_flow": {
-      "from": "Madhapur",
-      "to": "Residential Areas",
-      "type": "bidirectional"
-    },
-    "connected_landmarks": ["landmark_005"],
-    "connected_roads": ["road_006"],
-    "learning_note": "Main road through Madhapur area. Connects commercial hub to residential neighborhoods.",
-    "coordinates": {
-      "type": "LineString",
-      "coordinates": [
-        [78.4156, 17.4321],
-        [78.4200, 17.4290],
-        [78.4250, 17.4250]
       ]
     }
   }

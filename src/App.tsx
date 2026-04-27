@@ -1,36 +1,16 @@
 import { useState, useCallback } from 'react';
 import type { Map as LeafletMap } from 'leaflet';
-import { MapContainer, SearchBar, FloatingControls, InfoPanel } from './components';
+import { MapContainer, SearchBar, FloatingControls, InfoPanel, BottomNavbar } from './components';
 import type { SelectedElement, TourState } from './types';
 
-/**
- * App
- *
- * Root layout – full-screen, map-first (80 %), right-side info panel (20 %).
- *
- * ┌──────────────────────────────────────────┬──────────────┐
- * │                                          │              │
- * │          Map  (80 %)                     │  InfoPanel   │
- * │                                          │  (20 %)      │
- * │   [SearchBar – absolute, top-centre]     │              │
- * │   [FloatingControls – absolute, BR]      │              │
- * │                                          │              │
- * └──────────────────────────────────────────┴──────────────┘
- *
- * On mobile (< 768 px) the panel collapses to a bottom sheet (Phase 8).
- */
 function App() {
-  // Leaflet map instance – populated once the map is ready
   const [map, setMap] = useState<LeafletMap | null>(null);
-
-  // Selected element state (road, landmark, or junction)
   const [selectedElement, setSelectedElement] = useState<SelectedElement>({
     type: null,
     id: null,
     data: null,
   });
-
-  // Tour state
+  const [hoveredElement, setHoveredElement] = useState<SelectedElement | null>(null);
   const [tourState, setTourState] = useState<TourState>({
     active: false,
     currentStep: 0,
@@ -42,37 +22,47 @@ function App() {
     setMap(leafletMap);
   }, []);
 
-  // Selection handlers
   const handleSelectElement = useCallback((element: SelectedElement) => {
     setSelectedElement(element);
   }, []);
 
+  const handleHoverElement = useCallback((element: SelectedElement | null) => {
+    setHoveredElement(element);
+  }, []);
+
   // Tour handlers
   const handleStartTour = useCallback(() => {
-    // Sample tour sequence - will be replaced with actual data later
     const tourSequence = [
       {
         stepNumber: 1,
         elementType: 'landmark' as const,
-        elementId: 'landmark_001',
-        title: 'Miyapur Metro Station',
-        message: 'Welcome! This is Miyapur Metro Station, the western gateway to the corridor. It connects thousands of commuters daily.',
+        elementId: 'landmark_002',
+        title: 'Kukatpally Hub',
+        message: 'Welcome to Kukatpally! This is the central hub connecting multiple areas. Notice how roads branch out from here.',
         duration: 8000,
       },
       {
         stepNumber: 2,
-        elementType: 'landmark' as const,
-        elementId: 'landmark_003',
-        title: 'Hitech City Metro Station',
-        message: 'Hitech City Metro Station serves the IT corridor. Notice how it connects to major roads.',
+        elementType: 'road' as const,
+        elementId: 'road_001',
+        title: 'Mumbai Highway (NH65)',
+        message: 'This is the main highway - the primary route connecting western suburbs to the city. See how thick and prominent it appears?',
         duration: 8000,
       },
       {
         stepNumber: 3,
         elementType: 'landmark' as const,
-        elementId: 'landmark_004',
-        title: 'Hitech City Business Park',
-        message: 'This is the heart of Hyderabad\'s IT industry. Many tech companies are located here.',
+        elementId: 'landmark_005',
+        title: 'Hitech City Metro',
+        message: 'The IT corridor begins here. This metro station serves thousands of tech professionals daily.',
+        duration: 8000,
+      },
+      {
+        stepNumber: 4,
+        elementType: 'landmark' as const,
+        elementId: 'landmark_006',
+        title: 'DLF Cyber City',
+        message: 'Major employment center with multinational companies. Notice its connection to the metro and main roads.',
         duration: 8000,
       },
     ];
@@ -89,21 +79,26 @@ function App() {
     setSelectedElement({
       type: firstStep.elementType,
       id: firstStep.elementId,
-      data: null, // Will be populated by MapContainer
+      data: null,
     });
-  }, []);
+
+    // Center map on Kukatpally for tour start
+    if (map) {
+      map.flyTo([17.4840, 78.4138], 14, { duration: 1.5 });
+    }
+  }, [map]);
 
   const handleNextTourStep = useCallback(() => {
     setTourState((prev) => {
       if (!prev.active || prev.currentStep >= prev.sequence.length - 1) {
         // Tour complete
+        setSelectedElement({ type: null, id: null, data: null });
         return { ...prev, active: false, completed: true };
       }
 
       const nextStep = prev.currentStep + 1;
       const nextTourElement = prev.sequence[nextStep];
 
-      // Update selected element to next tour stop
       setSelectedElement({
         type: nextTourElement.elementType,
         id: nextTourElement.elementId,
@@ -124,35 +119,73 @@ function App() {
     setSelectedElement({ type: null, id: null, data: null });
   }, []);
 
+  // Bottom navbar handlers
+  const handleExploreClick = useCallback(() => {
+    setSelectedElement({ type: null, id: null, data: null });
+    if (tourState.active) {
+      handleExitTour();
+    }
+    // Center on Kukatpally
+    if (map) {
+      map.flyTo([17.4840, 78.4138], 13, { duration: 1.2 });
+    }
+  }, [map, tourState.active, handleExitTour]);
+
+  const handleGuidedClick = useCallback(() => {
+    if (tourState.active) {
+      handleExitTour();
+    } else {
+      handleStartTour();
+    }
+  }, [tourState.active, handleExitTour, handleStartTour]);
+
+  const handleMyAreaClick = useCallback(() => {
+    // Focus on Kukatpally area
+    if (map) {
+      map.flyTo([17.4840, 78.4138], 15, { duration: 1.2 });
+    }
+    setSelectedElement({
+      type: 'landmark',
+      id: 'landmark_002',
+      data: null,
+    });
+  }, [map]);
+
   return (
-    <div className="w-full h-full flex overflow-hidden">
-      {/* ── Map area (80 %) ─────────────────────────────────────── */}
+    <div className="w-full h-full flex overflow-hidden bg-gray-50">
+      {/* Map area */}
       <div className="relative flex-1 min-w-0">
-        {/* Leaflet map */}
         <MapContainer
           onReady={handleMapReady}
           selectedElement={selectedElement}
           onSelectElement={handleSelectElement}
           tourState={tourState}
+          hoveredElement={hoveredElement}
+          onHoverElement={handleHoverElement}
         />
 
-        {/* Search bar – floats above the map */}
+        {/* Search bar */}
         <SearchBar />
 
-        {/* Floating map controls – receives map instance for zoom/reset */}
+        {/* Floating controls */}
         <FloatingControls
           map={map}
           tourActive={tourState.active}
           onStartTour={handleStartTour}
           onExitTour={handleExitTour}
         />
+
+        {/* Bottom navbar */}
+        <BottomNavbar
+          onExploreClick={handleExploreClick}
+          onGuidedClick={handleGuidedClick}
+          onMyAreaClick={handleMyAreaClick}
+          tourActive={tourState.active}
+        />
       </div>
 
-      {/* ── Info panel (20 %) ───────────────────────────────────── */}
-      {/*
-        Hidden on mobile; Phase 8 converts this to a draggable bottom sheet.
-      */}
-      <div className="hidden md:flex md:w-1/5 shrink-0">
+      {/* Info panel */}
+      <div className="hidden md:flex md:w-80 shrink-0">
         <InfoPanel
           selectedElement={selectedElement}
           tourState={tourState}

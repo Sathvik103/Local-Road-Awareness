@@ -50,12 +50,13 @@ body {
 .custom-marker-icon {
   background: transparent;
   border: none;
+  transition: transform 0.2s ease;
 }
 
 /* Hover effect for markers */
 .custom-marker-icon:hover {
   transform: scale(1.1);
-  transition: transform 0.15s ease;
+  z-index: 1000;
 }
 
 /* ── Road Hover Styles ─────────────────────────────────────────────────────── */
@@ -63,4 +64,9 @@ body {
 /* Add cursor pointer to clickable roads */
 .leaflet-interactive {
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.leaflet-interactive:hover {
+  filter: brightness(1.1);
 }

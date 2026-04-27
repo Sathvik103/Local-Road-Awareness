@@ -3,7 +3,7 @@
  */
 
 // Road types
-export type RoadType = 'major' | 'secondary' | 'connector';
+export type RoadType = 'primary' | 'secondary' | 'local';
 export type DirectionalFlowType = 'bidirectional' | 'one-way';
 
 export interface DirectionalFlow {
@@ -33,8 +33,8 @@ export interface Landmark {
   coordinates: GeoJSONPoint;
   connected_roads: string[];
   description: string;
-  how_to_reach?: string;
-  nearby_areas?: string[];
+  where_this_leads?: string;
+  nearby_places?: string[];
 }
 
 // Junction

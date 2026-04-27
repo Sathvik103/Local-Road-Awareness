@@ -1,45 +1,45 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
-import { MapContainer as LeafletMapContainer, TileLayer, useMap, Polyline, Marker, Popup } from 'react-leaflet';
+import { MapContainer as LeafletMapContainer, TileLayer, useMap, Polyline, Marker } from 'react-leaflet';
 import type { Map as LeafletMap } from 'leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { SelectedElement, TourState, Road, Landmark } from '../types';
 
 // ---------------------------------------------------------------------------
-// Fix Leaflet default marker icon issue
+// Custom marker icons
 // ---------------------------------------------------------------------------
 
-const createMarkerIcon = (color: string = '#3b82f6') => {
+const createMarkerIcon = (color: string = '#3b82f6', size: number = 32) => {
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${color}" width="32" height="32">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${color}" width="${size}" height="${size}">
       <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
     </svg>
   `;
   return L.divIcon({
     html: svg,
     className: 'custom-marker-icon',
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -32],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size],
+    popupAnchor: [0, -size],
   });
 };
 
-const DEFAULT_MARKER_ICON = createMarkerIcon('#3b82f6');
-const SELECTED_MARKER_ICON = createMarkerIcon('#dc2626');
-const TRANSIT_ICON = createMarkerIcon('#059669');
-const COMMERCIAL_ICON = createMarkerIcon('#7c3aed');
-const INSTITUTIONAL_ICON = createMarkerIcon('#ea580c');
+// Marker icons
+const TRANSIT_ICON = createMarkerIcon('#059669', 36);
+const COMMERCIAL_ICON = createMarkerIcon('#7c3aed', 32);
+const INSTITUTIONAL_ICON = createMarkerIcon('#ea580c', 32);
+const SELECTED_MARKER_ICON = createMarkerIcon('#dc2626', 40);
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
 
-const INITIAL_CENTER: [number, number] = [17.4476, 78.3956];
-const INITIAL_ZOOM = 14;
+const KUKATPALLY_CENTER: [number, number] = [17.4840, 78.4138];
+const INITIAL_ZOOM = 13;
 
 const CORRIDOR_BOUNDS: [[number, number], [number, number]] = [
   [17.42, 78.33],
-  [17.50, 78.43],
+  [17.51, 78.47],
 ];
 
 const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -47,7 +47,7 @@ const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
 
 // ---------------------------------------------------------------------------
-// Inner helper – exposes the Leaflet map instance to the parent via callback
+// Map ready helper
 // ---------------------------------------------------------------------------
 
 interface MapReadyProps {
@@ -76,12 +76,16 @@ interface MapContainerProps {
   selectedElement: SelectedElement;
   onSelectElement: (element: SelectedElement) => void;
   tourState?: TourState;
+  hoveredElement?: SelectedElement | null;
+  onHoverElement?: (element: SelectedElement | null) => void;
 }
 
 const MapContainer: React.FC<MapContainerProps> = ({
   onReady,
   selectedElement,
   onSelectElement,
+  hoveredElement,
+  onHoverElement,
 }) => {
   const [roads, setRoads] = useState<Road[]>([]);
   const [landmarks, setLandmarks] = useState<Landmark[]>([]);
@@ -113,14 +117,26 @@ const MapContainer: React.FC<MapContainerProps> = ({
   }, []);
 
   // Get marker icon based on landmark type
-  const getMarkerIcon = useCallback((landmark: Landmark, isSelected: boolean) => {
+  const getMarkerIcon = useCallback((landmark: Landmark, isSelected: boolean, isHovered: boolean) => {
     if (isSelected) return SELECTED_MARKER_ICON;
-    switch (landmark.type) {
-      case 'transit': return TRANSIT_ICON;
-      case 'commercial': return COMMERCIAL_ICON;
-      case 'institutional': return INSTITUTIONAL_ICON;
-      default: return DEFAULT_MARKER_ICON;
+    
+    const baseIcon = (() => {
+      switch (landmark.type) {
+        case 'transit': return TRANSIT_ICON;
+        case 'commercial': return COMMERCIAL_ICON;
+        case 'institutional': return INSTITUTIONAL_ICON;
+        default: return COMMERCIAL_ICON;
+      }
+    })();
+
+    // Return slightly larger icon on hover
+    if (isHovered) {
+      const color = landmark.type === 'transit' ? '#059669' : 
+                   landmark.type === 'institutional' ? '#ea580c' : '#7c3aed';
+      return createMarkerIcon(color, 36);
     }
+
+    return baseIcon;
   }, []);
 
   // Handle landmark click
@@ -134,9 +150,20 @@ const MapContainer: React.FC<MapContainerProps> = ({
     // Smooth zoom and center
     if (mapRef.current) {
       const [lng, lat] = landmark.coordinates.coordinates;
-      mapRef.current.flyTo([lat, lng], 15, { duration: 1 });
+      mapRef.current.flyTo([lat, lng], 15, { duration: 1.2 });
     }
   }, [onSelectElement]);
+
+  // Handle landmark hover
+  const handleLandmarkHover = useCallback((landmark: Landmark | null) => {
+    if (onHoverElement) {
+      onHoverElement(landmark ? {
+        type: 'landmark',
+        id: landmark.id,
+        data: landmark,
+      } : null);
+    }
+  }, [onHoverElement]);
 
   // Handle road click
   const handleRoadClick = useCallback((road: Road) => {
@@ -150,19 +177,49 @@ const MapContainer: React.FC<MapContainerProps> = ({
     if (mapRef.current && road.coordinates.coordinates.length > 0) {
       const coords = road.coordinates.coordinates;
       const midpoint = coords[Math.floor(coords.length / 2)];
-      mapRef.current.flyTo([midpoint[1], midpoint[0]], 14, { duration: 1 });
+      mapRef.current.flyTo([midpoint[1], midpoint[0]], 14, { duration: 1.2 });
     }
   }, [onSelectElement]);
 
-  // Get road color based on type and selection
-  const getRoadColor = useCallback((road: Road, isSelected: boolean) => {
-    if (isSelected) return '#dc2626';
-    switch (road.type) {
-      case 'major': return '#3b82f6';
-      case 'secondary': return '#6b7280';
-      case 'connector': return '#9ca3af';
-      default: return '#3b82f6';
+  // Handle road hover
+  const handleRoadHover = useCallback((road: Road | null) => {
+    if (onHoverElement) {
+      onHoverElement(road ? {
+        type: 'road',
+        id: road.id,
+        data: road,
+      } : null);
     }
+  }, [onHoverElement]);
+
+  // Get road styling based on type, selection, and hover
+  const getRoadStyle = useCallback((road: Road, isSelected: boolean, isHovered: boolean) => {
+    const baseStyles = {
+      primary: { color: '#1e40af', weight: 6, opacity: 0.8 },
+      secondary: { color: '#4b5563', weight: 4, opacity: 0.7 },
+      local: { color: '#9ca3af', weight: 2, opacity: 0.5 },
+    };
+
+    const style = baseStyles[road.type] || baseStyles.secondary;
+
+    if (isSelected) {
+      return {
+        ...style,
+        color: '#dc2626',
+        weight: style.weight + 2,
+        opacity: 1,
+      };
+    }
+
+    if (isHovered) {
+      return {
+        ...style,
+        weight: style.weight + 1,
+        opacity: Math.min(style.opacity + 0.2, 1),
+      };
+    }
+
+    return style;
   }, []);
 
   const handleMapReady = useCallback((map: LeafletMap) => {
@@ -173,7 +230,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
   if (loading) {
     return (
       <LeafletMapContainer
-        center={INITIAL_CENTER}
+        center={KUKATPALLY_CENTER}
         zoom={INITIAL_ZOOM}
         minZoom={11}
         maxZoom={18}
@@ -186,7 +243,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
         <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-[1000]">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-700">Loading map data...</p>
+            <p className="text-gray-700 font-medium">Loading Kukatpally map...</p>
           </div>
         </div>
       </LeafletMapContainer>
@@ -195,58 +252,60 @@ const MapContainer: React.FC<MapContainerProps> = ({
 
   return (
     <LeafletMapContainer
-      center={INITIAL_CENTER}
+      center={KUKATPALLY_CENTER}
       zoom={INITIAL_ZOOM}
       minZoom={11}
       maxZoom={18}
       maxBounds={CORRIDOR_BOUNDS}
       maxBoundsViscosity={1.0}
       className="w-full h-full"
-      aria-label="Interactive map of the Hyderabad corridor"
+      aria-label="Interactive map of Kukatpally and surrounding areas"
       zoomControl={false}
     >
       <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />
 
-      {/* Roads layer */}
-      {roads.map((road) => {
-        const isSelected = selectedElement.type === 'road' && selectedElement.id === road.id;
-        return (
-          <Polyline
-            key={road.id}
-            positions={road.coordinates.coordinates.map(([lng, lat]) => [lat, lng])}
-            pathOptions={{
-              color: getRoadColor(road, isSelected),
-              weight: isSelected ? 6 : 4,
-              opacity: isSelected ? 1 : 0.7,
-            }}
-            eventHandlers={{
-              click: () => handleRoadClick(road),
-            }}
-          />
-        );
-      })}
+      {/* Roads layer - render in order of importance */}
+      {roads
+        .sort((a, b) => {
+          const order = { local: 0, secondary: 1, primary: 2 };
+          return order[a.type] - order[b.type];
+        })
+        .map((road) => {
+          const isSelected = selectedElement.type === 'road' && selectedElement.id === road.id;
+          const isHovered = hoveredElement?.type === 'road' && hoveredElement.id === road.id;
+          const style = getRoadStyle(road, isSelected, isHovered);
+
+          return (
+            <Polyline
+              key={road.id}
+              positions={road.coordinates.coordinates.map(([lng, lat]) => [lat, lng])}
+              pathOptions={style}
+              eventHandlers={{
+                click: () => handleRoadClick(road),
+                mouseover: () => handleRoadHover(road),
+                mouseout: () => handleRoadHover(null),
+              }}
+            />
+          );
+        })}
 
       {/* Landmarks layer */}
       {landmarks.map((landmark) => {
         const isSelected = selectedElement.type === 'landmark' && selectedElement.id === landmark.id;
+        const isHovered = hoveredElement?.type === 'landmark' && hoveredElement.id === landmark.id;
         const [lng, lat] = landmark.coordinates.coordinates;
+        
         return (
           <Marker
             key={landmark.id}
             position={[lat, lng]}
-            icon={getMarkerIcon(landmark, isSelected)}
+            icon={getMarkerIcon(landmark, isSelected, isHovered)}
             eventHandlers={{
               click: () => handleLandmarkClick(landmark),
+              mouseover: () => handleLandmarkHover(landmark),
+              mouseout: () => handleLandmarkHover(null),
             }}
-          >
-            <Popup>
-              <div className="text-sm font-medium">
-                <strong>{landmark.name}</strong>
-                <br />
-                <span className="text-gray-600 text-xs">{landmark.description}</span>
-              </div>
-            </Popup>
-          </Marker>
+          />
         );
       })}
 
