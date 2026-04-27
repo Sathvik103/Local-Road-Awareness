@@ -13,9 +13,9 @@ const getLandmarkTypeInfo = (type: string) => {
     case 'institution':
       return { label: 'Educational', color: 'bg-orange-100 text-orange-700', icon: '🎓' };
     case 'business':
-      return { label: 'Business', color: 'bg-blue-100 text-blue-700', icon: '🏢' };
+      return { label: 'Business Hub', color: 'bg-blue-100 text-blue-700', icon: '🏢' };
     case 'area':
-      return { label: 'Area', color: 'bg-gray-100 text-gray-700', icon: '🏙️' };
+      return { label: 'Commercial Area', color: 'bg-gray-100 text-gray-700', icon: '🏙️' };
     case 'food':
       return { label: 'Food & Dining', color: 'bg-red-100 text-red-700', icon: '🍽️' };
     default:
@@ -39,19 +39,32 @@ const getRoadTypeInfo = (type: string) => {
 const getRelativeToKukatpally = (landmarkName: string) => {
   switch (landmarkName) {
     case 'Miyapur Metro Station':
-      return 'West of Kukatpally - Metro terminal connecting to city center';
+      return 'West of Kukatpally - Your starting point for metro travel to the city';
     case 'KPHB Colony':
-      return 'You are in the heart of Kukatpally area';
+      return 'You are in the heart of Kukatpally - The central residential hub';
     case 'JNTU College':
-      return 'Southwest of KPHB Colony - Educational zone of Kukatpally';
+      return 'Southwest of KPHB - Educational zone serving thousands of students';
     case 'Hitech City':
-      return 'South of Kukatpally - Major IT employment hub';
+      return 'South of Kukatpally - Major IT employment destination via Mumbai Highway';
     case 'Madhapur':
-      return 'Southeast of Kukatpally - Tech and commercial area';
+      return 'Southeast of Kukatpally - Commercial area connecting to IT corridor';
     case 'DLF Cyber City':
-      return 'South of Kukatpally - Food and dining destination';
+      return 'South of Kukatpally - Food destination popular with IT professionals';
     default:
       return 'Located in the Kukatpally corridor area';
+  }
+};
+
+const getRoadImportance = (roadName: string) => {
+  switch (roadName) {
+    case 'Mumbai Highway (NH65)':
+      return 'This is the main artery connecting Kukatpally to Hitech City. Used by thousands of IT professionals daily for commuting.';
+    case 'Kukatpalli Main Connector':
+      return 'This road links the residential KPHB area to the educational JNTU zone, serving students and residents.';
+    case 'Hitech City Approach Road':
+      return 'This approach road connects the IT hub to commercial areas and food destinations, vital for the tech ecosystem.';
+    default:
+      return 'This road serves as an important connector in the Kukatpally corridor.';
   }
 };
 
@@ -115,7 +128,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           {/* Description */}
           <div>
             <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
-              About
+              What is this place?
             </h2>
             <p className="text-gray-700 leading-relaxed">
               {landmark.description}
@@ -125,10 +138,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           {/* You are here relative to Kukatpally */}
           <div>
             <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
-              You are here relative to Kukatpally
+              Location relative to Kukatpally
             </h2>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-blue-900 text-sm font-medium">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <p className="text-blue-900 text-sm font-medium leading-relaxed">
                 {getRelativeToKukatpally(landmark.name)}
               </p>
             </div>
@@ -138,10 +151,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           {landmark.where_this_leads && (
             <div>
               <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
-                Where This Leads
+                Why this matters
               </h2>
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                <p className="text-purple-900 text-sm font-medium">
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                <p className="text-purple-900 text-sm font-medium leading-relaxed">
                   {landmark.where_this_leads}
                 </p>
               </div>
@@ -152,15 +165,15 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           {landmark.nearby_places && landmark.nearby_places.length > 0 && (
             <div>
               <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
-                Nearby
+                What's nearby
               </h2>
               <div className="grid grid-cols-1 gap-2">
                 {landmark.nearby_places.map((place, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200"
+                    className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200"
                   >
-                    <span className="text-gray-400">📍</span>
+                    <span className="text-gray-400 text-sm">📍</span>
                     <span className="text-sm font-medium text-gray-700">{place}</span>
                   </div>
                 ))}
@@ -214,10 +227,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
-          {/* Direction */}
+          {/* Where it leads */}
           <div>
             <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
-              Direction
+              Where this road leads
             </h2>
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
               <span className="font-bold text-gray-700">{road.directional_flow.from}</span>
@@ -233,25 +246,25 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
               </div>
               <span className="font-bold text-gray-700">{road.directional_flow.to}</span>
             </div>
-            <div className="mt-2">
-              <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-full ${
+            <div className="mt-3">
+              <span className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-full ${
                 road.directional_flow.type === 'one-way'
                   ? 'bg-amber-100 text-amber-700'
                   : 'bg-green-100 text-green-700'
               }`}>
-                {road.directional_flow.type === 'one-way' ? '→ One-way' : '↔ Bidirectional'}
+                {road.directional_flow.type === 'one-way' ? '→ One-way traffic' : '↔ Two-way traffic'}
               </span>
             </div>
           </div>
 
-          {/* About this road */}
+          {/* Why it matters */}
           <div>
             <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
-              About This Road
+              Why this road matters
             </h2>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <p className="text-blue-900 leading-relaxed">
-                {road.learning_note}
+              <p className="text-blue-900 leading-relaxed text-sm font-medium">
+                {getRoadImportance(road.name)}
               </p>
             </div>
           </div>
@@ -260,7 +273,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           {road.connected_landmarks.length > 0 && (
             <div>
               <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">
-                Places on This Road
+                Important places on this road
               </h2>
               <div className="grid grid-cols-1 gap-2">
                 {road.connected_landmarks.map((landmarkId) => {
@@ -277,9 +290,9 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
                   return (
                     <div
                       key={landmarkId}
-                      className="flex items-center gap-2 px-3 py-2 bg-emerald-50 rounded-lg border border-emerald-200"
+                      className="flex items-center gap-3 px-3 py-2 bg-emerald-50 rounded-lg border border-emerald-200"
                     >
-                      <span className="text-emerald-600">📍</span>
+                      <span className="text-emerald-600 text-sm">📍</span>
                       <span className="text-sm font-medium text-emerald-800">{name}</span>
                     </div>
                   );
@@ -298,7 +311,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       {/* Header */}
       <div className="px-5 py-4 border-b border-gray-100">
         <h1 className="text-lg font-bold text-gray-800">
-          Start Exploring Kukatpally
+          Learn Kukatpally Connections
         </h1>
       </div>
 
@@ -311,22 +324,22 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
             </svg>
           </div>
           <h2 className="text-lg font-bold text-gray-900 mb-2">
-            Discover Kukatpally Connections
+            Understand the Corridor
           </h2>
           <p className="text-gray-600 leading-relaxed">
-            Click on landmarks and roads to understand how this area connects to the greater Hyderabad region.
+            Discover how Kukatpally connects people to work, education, and daily life across Hyderabad.
           </p>
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                 <span className="text-blue-600 text-sm">🛣️</span>
               </div>
               <div>
                 <h3 className="font-bold text-gray-900 text-sm">Click a road</h3>
-                <p className="text-xs text-gray-600">See where it leads and its importance</p>
+                <p className="text-xs text-gray-600">Learn where it leads and why it matters for daily commute</p>
               </div>
             </div>
             
@@ -336,7 +349,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
               </div>
               <div>
                 <h3 className="font-bold text-gray-900 text-sm">Click a landmark</h3>
-                <p className="text-xs text-gray-600">Learn about its location relative to Kukatpally</p>
+                <p className="text-xs text-gray-600">Understand its role in the community and connections</p>
               </div>
             </div>
           </div>
@@ -345,7 +358,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
             onClick={onStartTour}
             className="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-xl transition-all shadow-md"
           >
-            🎯 Start Guided Tour
+            🎯 Start Learning Journey
           </button>
         </div>
       </div>

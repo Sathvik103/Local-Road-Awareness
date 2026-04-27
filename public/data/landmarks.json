@@ -9,7 +9,7 @@
     },
     "connected_roads": ["road_001"],
     "description": "Western terminal of Hyderabad Metro",
-    "where_this_leads": "Direct metro connection to city center and IT corridor",
+    "where_this_leads": "Gateway to city center and IT corridor via metro",
     "nearby_places": ["Miyapur Market", "Residential Areas"]
   },
   {
@@ -20,9 +20,9 @@
       "type": "Point",
       "coordinates": [78.3996, 17.4948]
     },
-    "connected_roads": ["road_001"],
-    "description": "Core area of Kukatpally",
-    "where_this_leads": "Central residential hub connecting to metro and IT areas",
+    "connected_roads": ["road_001", "road_002"],
+    "description": "Core residential area of Kukatpally",
+    "where_this_leads": "Central hub connecting metro, educational, and IT areas",
     "nearby_places": ["KPHB Market", "Schools", "Hospitals"]
   },
   {
@@ -33,10 +33,10 @@
       "type": "Point",
       "coordinates": [78.3910, 17.4936]
     },
-    "connected_roads": [],
-    "description": "Major landmark in Kukatpally",
-    "where_this_leads": "Educational hub in Kukatpally area",
-    "nearby_places": ["Student Hostels", "Engineering Colleges"]
+    "connected_roads": ["road_002"],
+    "description": "Major engineering college in Kukatpally",
+    "where_this_leads": "Educational hub serving thousands of students",
+    "nearby_places": ["Student Hostels", "Engineering Colleges", "Libraries"]
   },
   {
     "id": "landmark_004",
@@ -46,9 +46,9 @@
       "type": "Point",
       "coordinates": [78.3772, 17.4435]
     },
-    "connected_roads": ["road_001"],
-    "description": "Main IT hub",
-    "where_this_leads": "Major employment center with tech companies",
+    "connected_roads": ["road_001", "road_003"],
+    "description": "Main IT hub of Hyderabad",
+    "where_this_leads": "Major employment center with tech companies and metro access",
     "nearby_places": ["IT Parks", "Corporate Offices", "Metro Station"]
   },
   {
@@ -59,9 +59,9 @@
       "type": "Point",
       "coordinates": [78.3915, 17.4484]
     },
-    "connected_roads": [],
+    "connected_roads": ["road_003"],
     "description": "Tech and commercial area",
-    "where_this_leads": "Commercial and tech hub near IT corridor",
+    "where_this_leads": "Commercial hub with shopping and business centers",
     "nearby_places": ["Shopping Centers", "Restaurants", "Business Hotels"]
   },
   {
@@ -72,9 +72,9 @@
       "type": "Point",
       "coordinates": [78.3803, 17.4504]
     },
-    "connected_roads": [],
-    "description": "Popular food street",
-    "where_this_leads": "Food and dining destination in tech corridor",
+    "connected_roads": ["road_003"],
+    "description": "Popular food and dining destination",
+    "where_this_leads": "Food street serving IT professionals and visitors",
     "nearby_places": ["Restaurants", "Food Courts", "Cafes"]
   }
 ]

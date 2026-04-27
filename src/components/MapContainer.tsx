@@ -6,12 +6,13 @@ import 'leaflet/dist/leaflet.css';
 import type { SelectedElement, TourState, Road, Landmark } from '../types';
 
 // ---------------------------------------------------------------------------
-// Custom marker icons
+// Enhanced marker icons with shadows and better design
 // ---------------------------------------------------------------------------
 
-const createMarkerIcon = (color: string = '#3b82f6', size: number = 32) => {
+const createMarkerIcon = (color: string = '#3b82f6', size: number = 36, shadow: boolean = true) => {
+  const shadowStyle = shadow ? 'filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));' : '';
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${color}" width="${size}" height="${size}">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${color}" width="${size}" height="${size}" style="${shadowStyle}">
       <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
     </svg>
   `;
@@ -24,14 +25,14 @@ const createMarkerIcon = (color: string = '#3b82f6', size: number = 32) => {
   });
 };
 
-// Marker icons by type
-const TRANSIT_ICON = createMarkerIcon('#059669', 36);
-const RESIDENTIAL_ICON = createMarkerIcon('#7c3aed', 32);
-const INSTITUTION_ICON = createMarkerIcon('#ea580c', 32);
-const BUSINESS_ICON = createMarkerIcon('#1e40af', 32);
-const AREA_ICON = createMarkerIcon('#6b7280', 32);
-const FOOD_ICON = createMarkerIcon('#dc2626', 32);
-const SELECTED_MARKER_ICON = createMarkerIcon('#dc2626', 40);
+// Enhanced marker icons by type - larger and more distinct
+const TRANSIT_ICON = createMarkerIcon('#059669', 40, true);      // Green - larger for transit
+const RESIDENTIAL_ICON = createMarkerIcon('#7c3aed', 36, true);  // Purple
+const INSTITUTION_ICON = createMarkerIcon('#ea580c', 36, true);  // Orange
+const BUSINESS_ICON = createMarkerIcon('#1e40af', 38, true);     // Blue - larger for business
+const AREA_ICON = createMarkerIcon('#6b7280', 34, true);         // Gray
+const FOOD_ICON = createMarkerIcon('#dc2626', 34, true);         // Red
+const SELECTED_MARKER_ICON = createMarkerIcon('#dc2626', 44, true); // Red - largest for selection
 
 // ---------------------------------------------------------------------------
 // Constants - Center on Kukatpally area
@@ -146,7 +147,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
         food: '#dc2626',
       };
       const color = colorMap[landmark.type] || '#1e40af';
-      return createMarkerIcon(color, 36);
+      return createMarkerIcon(color, 42, true);
     }
 
     return baseIcon;
@@ -205,12 +206,27 @@ const MapContainer: React.FC<MapContainerProps> = ({
     }
   }, [onHoverElement]);
 
-  // Get road styling based on type, selection, and hover
+  // Enhanced road styling with better visual hierarchy
   const getRoadStyle = useCallback((road: Road, isSelected: boolean, isHovered: boolean) => {
     const baseStyles = {
-      primary: { color: '#1e40af', weight: 6, opacity: 0.8 },
-      secondary: { color: '#4b5563', weight: 4, opacity: 0.7 },
-      local: { color: '#9ca3af', weight: 2, opacity: 0.5 },
+      primary: { 
+        color: '#1e40af', 
+        weight: 8, 
+        opacity: 0.9,
+        dashArray: undefined as string | undefined
+      },
+      secondary: { 
+        color: '#4b5563', 
+        weight: 5, 
+        opacity: 0.8,
+        dashArray: undefined as string | undefined
+      },
+      local: { 
+        color: '#9ca3af', 
+        weight: 3, 
+        opacity: 0.6,
+        dashArray: '5, 5' as string | undefined
+      },
     };
 
     const style = baseStyles[road.type] || baseStyles.primary;
@@ -219,15 +235,16 @@ const MapContainer: React.FC<MapContainerProps> = ({
       return {
         ...style,
         color: '#dc2626',
-        weight: style.weight + 2,
+        weight: style.weight + 3,
         opacity: 1,
+        dashArray: undefined,
       };
     }
 
     if (isHovered) {
       return {
         ...style,
-        weight: style.weight + 1,
+        weight: style.weight + 2,
         opacity: Math.min(style.opacity + 0.2, 1),
       };
     }
@@ -272,7 +289,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
         <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-[1000]">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-700 font-medium">Loading Kukatpally area...</p>
+            <p className="text-gray-700 font-medium">Loading Kukatpally corridor...</p>
           </div>
         </div>
       </LeafletMapContainer>
@@ -288,30 +305,35 @@ const MapContainer: React.FC<MapContainerProps> = ({
       maxBounds={CORRIDOR_BOUNDS}
       maxBoundsViscosity={1.0}
       className="w-full h-full"
-      aria-label="Interactive map of Kukatpally area"
+      aria-label="Interactive map of Kukatpally corridor"
       zoomControl={false}
     >
       <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />
 
-      {/* Roads layer */}
-      {roads.map((road) => {
-        const isSelected = selectedElement.type === 'road' && selectedElement.id === road.id;
-        const isHovered = hoveredElement?.type === 'road' && hoveredElement.id === road.id;
-        const style = getRoadStyle(road, isSelected, isHovered);
+      {/* Roads layer - render in order of importance (local first, primary last for proper layering) */}
+      {roads
+        .sort((a, b) => {
+          const order = { local: 0, secondary: 1, primary: 2 };
+          return order[a.type] - order[b.type];
+        })
+        .map((road) => {
+          const isSelected = selectedElement.type === 'road' && selectedElement.id === road.id;
+          const isHovered = hoveredElement?.type === 'road' && hoveredElement.id === road.id;
+          const style = getRoadStyle(road, isSelected, isHovered);
 
-        return (
-          <Polyline
-            key={road.id}
-            positions={road.coordinates.coordinates.map(([lng, lat]) => [lat, lng])}
-            pathOptions={style}
-            eventHandlers={{
-              click: () => handleRoadClick(road),
-              mouseover: () => handleRoadHover(road),
-              mouseout: () => handleRoadHover(null),
-            }}
-          />
-        );
-      })}
+          return (
+            <Polyline
+              key={road.id}
+              positions={road.coordinates.coordinates.map(([lng, lat]) => [lat, lng])}
+              pathOptions={style}
+              eventHandlers={{
+                click: () => handleRoadClick(road),
+                mouseover: () => handleRoadHover(road),
+                mouseout: () => handleRoadHover(null),
+              }}
+            />
+          );
+        })}
 
       {/* Landmarks layer */}
       {landmarks.map((landmark) => {
