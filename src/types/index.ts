@@ -33,6 +33,8 @@ export interface Landmark {
   coordinates: GeoJSONPoint;
   connected_roads: string[];
   description: string;
+  how_to_reach?: string;
+  nearby_areas?: string[];
 }
 
 // Junction

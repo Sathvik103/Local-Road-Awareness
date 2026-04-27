@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { MapContainer as LeafletMapContainer, TileLayer, useMap, Polyline, Marker, Popup } from 'react-leaflet';
 import type { Map as LeafletMap } from 'leaflet';
 import L from 'leaflet';
@@ -9,7 +9,6 @@ import type { SelectedElement, TourState, Road, Landmark } from '../types';
 // Fix Leaflet default marker icon issue
 // ---------------------------------------------------------------------------
 
-// Create custom marker icons
 const createMarkerIcon = (color: string = '#3b82f6') => {
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${color}" width="32" height="32">
@@ -35,145 +34,17 @@ const INSTITUTIONAL_ICON = createMarkerIcon('#ea580c');
 // Constants
 // ---------------------------------------------------------------------------
 
-/** Initial centre of the Hyderabad corridor (Miyapur ↔ Hitech City midpoint) */
-const INITIAL_CENTER: [number, number] = [17.45, 78.38];
+const INITIAL_CENTER: [number, number] = [17.4476, 78.3956];
+const INITIAL_ZOOM = 14;
 
-/** Zoom level that shows the full corridor comfortably */
-const INITIAL_ZOOM = 13;
-
-/**
- * Bounds that restrict panning to the corridor.
- * [[south, west], [north, east]]
- */
 const CORRIDOR_BOUNDS: [[number, number], [number, number]] = [
-  [17.35, 78.28], // SW – just west of Miyapur
-  [17.50, 78.46], // NE – just east of Hitech City
+  [17.42, 78.33],
+  [17.50, 78.43],
 ];
 
-/** OpenStreetMap tile URL – no API key required */
 const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-
-/** OSM attribution (required by the tile licence) */
 const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
-
-// ---------------------------------------------------------------------------
-// Sample data (will be loaded from JSON in production)
-// ---------------------------------------------------------------------------
-
-const SAMPLE_ROADS: Road[] = [
-  {
-    id: 'road_001',
-    name: 'Miyapur Main Road',
-    type: 'major',
-    directional_flow: { from: 'Miyapur', to: 'Kukatpalli', type: 'bidirectional' },
-    connected_landmarks: ['landmark_001'],
-    connected_roads: ['road_002', 'road_003'],
-    learning_note: 'Primary arterial road connecting Miyapur to Kukatpalli, major commercial corridor',
-    coordinates: { type: 'LineString', coordinates: [[78.35, 17.42], [78.36, 17.41], [78.37, 17.40]] },
-  },
-  {
-    id: 'road_002',
-    name: 'Kukatpalli Connector',
-    type: 'secondary',
-    directional_flow: { from: 'Kukatpalli', to: 'Hitech City', type: 'bidirectional' },
-    connected_landmarks: ['landmark_002'],
-    connected_roads: ['road_001', 'road_004'],
-    learning_note: 'Secondary road connecting Kukatpalli to Hitech City',
-    coordinates: { type: 'LineString', coordinates: [[78.37, 17.40], [78.38, 17.39], [78.39, 17.38]] },
-  },
-  {
-    id: 'road_003',
-    name: 'Miyapur Bypass',
-    type: 'connector',
-    directional_flow: { from: 'Miyapur', to: 'Hitech City', type: 'one-way' },
-    connected_landmarks: [],
-    connected_roads: ['road_001', 'road_005'],
-    learning_note: 'One-way connector bypassing central Miyapur',
-    coordinates: { type: 'LineString', coordinates: [[78.35, 17.42], [78.36, 17.39], [78.38, 17.37]] },
-  },
-  {
-    id: 'road_004',
-    name: 'Hitech City Main Road',
-    type: 'major',
-    directional_flow: { from: 'Hitech City', to: 'Madhapur', type: 'bidirectional' },
-    connected_landmarks: ['landmark_003', 'landmark_004'],
-    connected_roads: ['road_002', 'road_006'],
-    learning_note: 'Major road through Hitech City IT corridor',
-    coordinates: { type: 'LineString', coordinates: [[78.39, 17.38], [78.40, 17.37], [78.41, 17.36]] },
-  },
-  {
-    id: 'road_005',
-    name: 'Hitech City Connector',
-    type: 'secondary',
-    directional_flow: { from: 'Hitech City', to: 'Kukatpalli', type: 'bidirectional' },
-    connected_landmarks: ['landmark_005'],
-    connected_roads: ['road_003', 'road_004'],
-    learning_note: 'Secondary connector between Hitech City and Kukatpalli',
-    coordinates: { type: 'LineString', coordinates: [[78.38, 17.37], [78.39, 17.38], [78.38, 17.39]] },
-  },
-  {
-    id: 'road_006',
-    name: 'Madhapur Link Road',
-    type: 'secondary',
-    directional_flow: { from: 'Madhapur', to: 'Hitech City', type: 'one-way' },
-    connected_landmarks: ['landmark_006'],
-    connected_roads: ['road_004'],
-    learning_note: 'One-way link road from Madhapur to Hitech City',
-    coordinates: { type: 'LineString', coordinates: [[78.41, 17.36], [78.42, 17.35], [78.43, 17.34]] },
-  },
-  {
-    id: 'road_007',
-    name: 'Kukatpalli Main Road',
-    type: 'major',
-    directional_flow: { from: 'Kukatpalli', to: 'Miyapur', type: 'bidirectional' },
-    connected_landmarks: ['landmark_007'],
-    connected_roads: ['road_001', 'road_002'],
-    learning_note: 'Major arterial road in Kukatpalli area',
-    coordinates: { type: 'LineString', coordinates: [[78.37, 17.40], [78.36, 17.41], [78.35, 17.42]] },
-  },
-  {
-    id: 'road_008',
-    name: 'Madhapur Main Road',
-    type: 'major',
-    directional_flow: { from: 'Madhapur', to: 'Hitech City', type: 'bidirectional' },
-    connected_landmarks: ['landmark_008'],
-    connected_roads: ['road_004', 'road_006'],
-    learning_note: 'Primary road through Madhapur commercial area',
-    coordinates: { type: 'LineString', coordinates: [[78.43, 17.34], [78.42, 17.35], [78.41, 17.36]] },
-  },
-  {
-    id: 'road_009',
-    name: 'Corridor Ring Road',
-    type: 'secondary',
-    directional_flow: { from: 'Miyapur', to: 'Madhapur', type: 'bidirectional' },
-    connected_landmarks: [],
-    connected_roads: ['road_001', 'road_004', 'road_008'],
-    learning_note: 'Ring road connecting all major areas of the corridor',
-    coordinates: { type: 'LineString', coordinates: [[78.35, 17.42], [78.38, 17.40], [78.41, 17.36], [78.43, 17.34]] },
-  },
-  {
-    id: 'road_010',
-    name: 'Hitech City Bypass',
-    type: 'connector',
-    directional_flow: { from: 'Kukatpalli', to: 'Madhapur', type: 'one-way' },
-    connected_landmarks: [],
-    connected_roads: ['road_002', 'road_008'],
-    learning_note: 'One-way bypass around Hitech City center',
-    coordinates: { type: 'LineString', coordinates: [[78.37, 17.40], [78.40, 17.37], [78.43, 17.34]] },
-  },
-];
-
-const SAMPLE_LANDMARKS: Landmark[] = [
-  { id: 'landmark_001', name: 'Miyapur Metro Station', type: 'transit', coordinates: { type: 'Point', coordinates: [78.35, 17.42] }, connected_roads: ['road_001'], description: 'Major metro transit hub in Miyapur area' },
-  { id: 'landmark_002', name: 'Kukatpalli Commercial Hub', type: 'commercial', coordinates: { type: 'Point', coordinates: [78.37, 17.40] }, connected_roads: ['road_002'], description: 'Shopping and commercial center in Kukatpalli' },
-  { id: 'landmark_003', name: 'Hitech City Metro Station', type: 'transit', coordinates: { type: 'Point', coordinates: [78.39, 17.38] }, connected_roads: ['road_004'], description: 'Major transit hub serving Hitech City IT corridor' },
-  { id: 'landmark_004', name: 'Hitech City Business Park', type: 'commercial', coordinates: { type: 'Point', coordinates: [78.40, 17.37] }, connected_roads: ['road_004'], description: 'Large IT business park and commercial complex' },
-  { id: 'landmark_005', name: 'Hitech City Government Office', type: 'institutional', coordinates: { type: 'Point', coordinates: [78.38, 17.37] }, connected_roads: ['road_005'], description: 'Government administrative office building' },
-  { id: 'landmark_006', name: 'Madhapur Metro Station', type: 'transit', coordinates: { type: 'Point', coordinates: [78.42, 17.35] }, connected_roads: ['road_006'], description: 'Metro station serving Madhapur area' },
-  { id: 'landmark_007', name: 'Kukatpalli Government School', type: 'institutional', coordinates: { type: 'Point', coordinates: [78.37, 17.40] }, connected_roads: ['road_007'], description: 'Educational institution in Kukatpalli' },
-  { id: 'landmark_008', name: 'Madhapur Commercial Center', type: 'commercial', coordinates: { type: 'Point', coordinates: [78.43, 17.34] }, connected_roads: ['road_008'], description: 'Shopping and commercial center in Madhapur' },
-];
 
 // ---------------------------------------------------------------------------
 // Inner helper – exposes the Leaflet map instance to the parent via callback
@@ -183,7 +54,6 @@ interface MapReadyProps {
   onReady?: (map: LeafletMap) => void;
 }
 
-/** Rendered inside the MapContainer so it has access to the Leaflet context */
 const MapReadyEmitter: React.FC<MapReadyProps> = ({ onReady }) => {
   const map = useMap();
   const calledRef = useRef(false);
@@ -202,31 +72,46 @@ const MapReadyEmitter: React.FC<MapReadyProps> = ({ onReady }) => {
 // ---------------------------------------------------------------------------
 
 interface MapContainerProps {
-  /** Called once after the Leaflet map is ready – use to add layers later */
   onReady?: (map: LeafletMap) => void;
-  /** Currently selected element */
   selectedElement: SelectedElement;
-  /** Callback when an element is selected */
   onSelectElement: (element: SelectedElement) => void;
-  /** Tour state for highlighting tour elements - reserved for future use */
   tourState?: TourState;
 }
 
-/**
- * MapContainer
- *
- * Renders a Leaflet map centred on the Hyderabad corridor using
- * OpenStreetMap tiles. No API key required.
- *
- * Panning is restricted to the corridor bounds.
- * Exposes an `onReady` callback for future layer additions (Phase 3+).
- */
 const MapContainer: React.FC<MapContainerProps> = ({
   onReady,
   selectedElement,
   onSelectElement,
-  // tourState - reserved for future tour highlighting
 }) => {
+  const [roads, setRoads] = useState<Road[]>([]);
+  const [landmarks, setLandmarks] = useState<Landmark[]>([]);
+  const [loading, setLoading] = useState(true);
+  const mapRef = useRef<LeafletMap | null>(null);
+
+  // Load data from JSON files
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [roadsRes, landmarksRes] = await Promise.all([
+          fetch('/data/roads.json'),
+          fetch('/data/landmarks.json'),
+        ]);
+
+        const roadsData = await roadsRes.json();
+        const landmarksData = await landmarksRes.json();
+
+        setRoads(roadsData);
+        setLandmarks(landmarksData);
+      } catch (error) {
+        console.error('Error loading data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
   // Get marker icon based on landmark type
   const getMarkerIcon = useCallback((landmark: Landmark, isSelected: boolean) => {
     if (isSelected) return SELECTED_MARKER_ICON;
@@ -245,6 +130,12 @@ const MapContainer: React.FC<MapContainerProps> = ({
       id: landmark.id,
       data: landmark,
     });
+
+    // Smooth zoom and center
+    if (mapRef.current) {
+      const [lng, lat] = landmark.coordinates.coordinates;
+      mapRef.current.flyTo([lat, lng], 15, { duration: 1 });
+    }
   }, [onSelectElement]);
 
   // Handle road click
@@ -254,18 +145,53 @@ const MapContainer: React.FC<MapContainerProps> = ({
       id: road.id,
       data: road,
     });
+
+    // Center on road midpoint
+    if (mapRef.current && road.coordinates.coordinates.length > 0) {
+      const coords = road.coordinates.coordinates;
+      const midpoint = coords[Math.floor(coords.length / 2)];
+      mapRef.current.flyTo([midpoint[1], midpoint[0]], 14, { duration: 1 });
+    }
   }, [onSelectElement]);
 
   // Get road color based on type and selection
   const getRoadColor = useCallback((road: Road, isSelected: boolean) => {
-    if (isSelected) return '#dc2626'; // red for selected
+    if (isSelected) return '#dc2626';
     switch (road.type) {
-      case 'major': return '#3b82f6'; // blue
-      case 'secondary': return '#6b7280'; // gray
-      case 'connector': return '#9ca3af'; // light gray
+      case 'major': return '#3b82f6';
+      case 'secondary': return '#6b7280';
+      case 'connector': return '#9ca3af';
       default: return '#3b82f6';
     }
   }, []);
+
+  const handleMapReady = useCallback((map: LeafletMap) => {
+    mapRef.current = map;
+    if (onReady) onReady(map);
+  }, [onReady]);
+
+  if (loading) {
+    return (
+      <LeafletMapContainer
+        center={INITIAL_CENTER}
+        zoom={INITIAL_ZOOM}
+        minZoom={11}
+        maxZoom={18}
+        maxBounds={CORRIDOR_BOUNDS}
+        maxBoundsViscosity={1.0}
+        className="w-full h-full"
+        zoomControl={false}
+      >
+        <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />
+        <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-[1000]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-700">Loading map data...</p>
+          </div>
+        </div>
+      </LeafletMapContainer>
+    );
+  }
 
   return (
     <LeafletMapContainer
@@ -274,20 +200,15 @@ const MapContainer: React.FC<MapContainerProps> = ({
       minZoom={11}
       maxZoom={18}
       maxBounds={CORRIDOR_BOUNDS}
-      maxBoundsViscosity={1.0}   // hard boundary – map snaps back if dragged outside
+      maxBoundsViscosity={1.0}
       className="w-full h-full"
       aria-label="Interactive map of the Hyderabad corridor"
-      // Disable the default zoom control – FloatingControls provides its own
       zoomControl={false}
     >
-      {/* OpenStreetMap base tiles */}
-      <TileLayer
-        url={OSM_TILE_URL}
-        attribution={OSM_ATTRIBUTION}
-      />
+      <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />
 
       {/* Roads layer */}
-      {SAMPLE_ROADS.map((road) => {
+      {roads.map((road) => {
         const isSelected = selectedElement.type === 'road' && selectedElement.id === road.id;
         return (
           <Polyline
@@ -296,7 +217,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
             pathOptions={{
               color: getRoadColor(road, isSelected),
               weight: isSelected ? 6 : 4,
-              opacity: isSelected ? 1 : 0.8,
+              opacity: isSelected ? 1 : 0.7,
             }}
             eventHandlers={{
               click: () => handleRoadClick(road),
@@ -306,7 +227,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
       })}
 
       {/* Landmarks layer */}
-      {SAMPLE_LANDMARKS.map((landmark) => {
+      {landmarks.map((landmark) => {
         const isSelected = selectedElement.type === 'landmark' && selectedElement.id === landmark.id;
         const [lng, lat] = landmark.coordinates.coordinates;
         return (
@@ -319,18 +240,17 @@ const MapContainer: React.FC<MapContainerProps> = ({
             }}
           >
             <Popup>
-              <div className="text-sm">
+              <div className="text-sm font-medium">
                 <strong>{landmark.name}</strong>
                 <br />
-                <span className="text-gray-600">{landmark.description}</span>
+                <span className="text-gray-600 text-xs">{landmark.description}</span>
               </div>
             </Popup>
           </Marker>
         );
       })}
 
-      {/* Emit the map instance once it's ready */}
-      <MapReadyEmitter onReady={onReady} />
+      <MapReadyEmitter onReady={handleMapReady} />
     </LeafletMapContainer>
   );
 };

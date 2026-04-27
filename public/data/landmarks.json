@@ -5,21 +5,25 @@
     "type": "transit",
     "coordinates": {
       "type": "Point",
-      "coordinates": [78.35, 17.42]
+      "coordinates": [78.3506, 17.4891]
     },
-    "connected_roads": ["road_001"],
-    "description": "Major metro transit hub in Miyapur area"
+    "connected_roads": ["road_001", "road_003"],
+    "description": "Major metro transit hub serving the western corridor. Gateway to Hyderabad's IT corridor.",
+    "how_to_reach": "Located on the Hyderabad Metro Red Line. Main entry point from Miyapur area.",
+    "nearby_areas": ["Miyapur Commercial Area", "Kukatpalli Junction"]
   },
   {
     "id": "landmark_002",
-    "name": "Kukatpalli Commercial Hub",
+    "name": "Kukatpalli Junction",
     "type": "commercial",
     "coordinates": {
       "type": "Point",
-      "coordinates": [78.37, 17.40]
+      "coordinates": [78.3789, 17.4721]
     },
-    "connected_roads": ["road_002"],
-    "description": "Shopping and commercial center in Kukatpalli"
+    "connected_roads": ["road_001", "road_002", "road_004"],
+    "description": "Major commercial hub and transportation junction connecting multiple corridors.",
+    "how_to_reach": "Accessible via Miyapur Main Road and Kukatpalli Connector Road.",
+    "nearby_areas": ["Kukatpalli Market", "Hitech City"]
   },
   {
     "id": "landmark_003",
@@ -27,64 +31,50 @@
     "type": "transit",
     "coordinates": {
       "type": "Point",
-      "coordinates": [78.39, 17.38]
+      "coordinates": [78.3956, 17.4476]
     },
-    "connected_roads": ["road_004"],
-    "description": "Major transit hub serving Hitech City IT corridor"
+    "connected_roads": ["road_002", "road_005"],
+    "description": "Central transit hub for the IT corridor. Serves thousands of IT professionals daily.",
+    "how_to_reach": "Located on Hyderabad Metro Red Line. Direct access to IT companies.",
+    "nearby_areas": ["Hitech City IT Park", "DLF Cyber City"]
   },
   {
     "id": "landmark_004",
-    "name": "Hitech City Business Park",
+    "name": "DLF Cyber City",
     "type": "commercial",
     "coordinates": {
       "type": "Point",
-      "coordinates": [78.40, 17.37]
+      "coordinates": [78.4012, 17.4421]
     },
-    "connected_roads": ["road_004"],
-    "description": "Large IT business park and commercial complex"
+    "connected_roads": ["road_005", "road_006"],
+    "description": "Premier IT business park hosting major tech companies and startups.",
+    "how_to_reach": "Via Hitech City Main Road. Well-connected by metro and road.",
+    "nearby_areas": ["Hitech City Metro", "Madhapur"]
   },
   {
     "id": "landmark_005",
-    "name": "Hitech City Government Office",
-    "type": "institutional",
-    "coordinates": {
-      "type": "Point",
-      "coordinates": [78.38, 17.37]
-    },
-    "connected_roads": ["road_005"],
-    "description": "Government administrative office building"
-  },
-  {
-    "id": "landmark_006",
-    "name": "Madhapur Metro Station",
-    "type": "transit",
-    "coordinates": {
-      "type": "Point",
-      "coordinates": [78.42, 17.35]
-    },
-    "connected_roads": ["road_006"],
-    "description": "Metro station serving Madhapur area"
-  },
-  {
-    "id": "landmark_007",
-    "name": "Kukatpalli Government School",
-    "type": "institutional",
-    "coordinates": {
-      "type": "Point",
-      "coordinates": [78.37, 17.40]
-    },
-    "connected_roads": ["road_007"],
-    "description": "Educational institution in Kukatpalli"
-  },
-  {
-    "id": "landmark_008",
-    "name": "Madhapur Commercial Center",
+    "name": "Madhapur Junction",
     "type": "commercial",
     "coordinates": {
       "type": "Point",
-      "coordinates": [78.43, 17.34]
+      "coordinates": [78.4156, 17.4321]
     },
-    "connected_roads": ["road_008"],
-    "description": "Shopping and commercial center in Madhapur"
+    "connected_roads": ["road_006", "road_007"],
+    "description": "Eastern junction of the corridor. Important commercial and residential hub.",
+    "how_to_reach": "Via Madhapur Main Road from Hitech City.",
+    "nearby_areas": ["Madhapur Market", "Residential Areas"]
+  },
+  {
+    "id": "landmark_006",
+    "name": "Hitech City IT Park",
+    "type": "commercial",
+    "coordinates": {
+      "type": "Point",
+      "coordinates": [78.3934, 17.4501]
+    },
+    "connected_roads": ["road_002", "road_005"],
+    "description": "Large IT business park with multiple office complexes and tech companies.",
+    "how_to_reach": "Central location accessible from Hitech City Metro Station.",
+    "nearby_areas": ["Hitech City Metro", "DLF Cyber City"]
   }
 ]
